@@ -111,4 +111,28 @@ router.get('/mesa/:codigoMesa', async (req, res) => {
     }
 });
 
+router.get('/:id', async (req, res) => {
+    try {
+        const cuenta = await Cuenta.findById(req.params.id)
+            .populate('mesa');
+
+        if (!cuenta) {
+            return res.status(404).json({
+                mensaje: 'Cuenta no encontrada'
+            });
+        }
+
+        res.json({
+            mensaje: 'Cuenta obtenida correctamente',
+            cuenta
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            mensaje: 'Error al consultar la cuenta',
+            error: error.message
+        });
+    }
+});
+
 module.exports = router;

@@ -1,4 +1,3 @@
-
 const codigoMesa = document.getElementById('codigoMesa').textContent.trim();
 
 const listaCarta = document.getElementById('listaCarta');
@@ -98,6 +97,7 @@ function eliminarDelCarrito(index) {
     carrito.splice(index, 1);
     mostrarCarrito();
 }
+
 
 function crearTarjeta(plato, seccion) {
     const item = document.createElement('div');
@@ -252,6 +252,8 @@ btnConfirmarPedido.addEventListener('click', async () => {
         carrito = [];
         mostrarCarrito();
 
+        await cargarCuenta();
+
     } catch (error) {
         console.error(error);
         alert('Error de conexión con el servidor.');
@@ -262,9 +264,6 @@ btnConfirmarPedido.addEventListener('click', async () => {
     }
 });
 
-cargarCarta();
-cargarMenuDia();
-mostrarCarrito();
 
 const listaPedidos = document.getElementById('listaPedidos');
 
@@ -313,10 +312,6 @@ async function cargarPedidos() {
     }
 }
 
-cargarPedidos();
-setInterval(cargarPedidos, 5000);
-
-
 const informacionCuenta = document.getElementById('informacionCuenta');
 const listaPagos = document.getElementById('listaPagos');
 const montoPago = document.getElementById('montoPago');
@@ -324,41 +319,137 @@ const metodoPago = document.getElementById('metodoPago');
 const referenciaPago = document.getElementById('referenciaPago');
 const btnRealizarPago = document.getElementById('btnRealizarPago');
 
+const btnAbrirPago = document.getElementById('btnAbrirPago');
+const modalPago = document.getElementById('modalPago');
+const btnCerrarPago = document.getElementById('btnCerrarPago');
+const resumenPago = document.getElementById('resumenPago');
+
 let cuentaActual = null;
+
+const claveCuenta = `sillar_cuenta_${codigoMesa}`;
+
+function abrirVentanaPago() {
+    if (!cuentaActual) return;
+
+    const saldo = Number(cuentaActual.saldoPendiente);
+
+    if (saldo <= 0) {
+        alert('Tu cuenta ya está pagada.');
+        return;
+    }
+
+    resumenPago.innerHTML = `
+        <p><strong>Mesa:</strong> ${codigoMesa}</p>
+        <p><strong>Total consumido:</strong> S/ ${Number(cuentaActual.total).toFixed(2)}</p>
+        <p><strong>Total pagado:</strong> S/ ${Number(cuentaActual.totalPagado).toFixed(2)}</p>
+        <p><strong>Saldo pendiente:</strong> S/ ${saldo.toFixed(2)}</p>
+    `;
+
+    montoPago.max = saldo;
+    modalPago.style.display = 'flex';
+}
+
+function cerrarVentanaPago() {
+    modalPago.style.display = 'none';
+}
+
+btnAbrirPago.addEventListener('click', abrirVentanaPago);
+btnCerrarPago.addEventListener('click', cerrarVentanaPago);
+
+modalPago.addEventListener('click', (event) => {
+    if (event.target === modalPago) {
+        cerrarVentanaPago();
+    }
+});
+
+async function recuperarCuentaCerrada() {
+    const cuentaId = sessionStorage.getItem(claveCuenta);
+
+    if (!cuentaId) {
+        return null;
+    }
+
+    try {
+        const respuesta = await fetch(`/api/cuentas/${cuentaId}`);
+
+        if (!respuesta.ok) {
+            sessionStorage.removeItem(claveCuenta);
+            return null;
+        }
+
+        const datos = await respuesta.json();
+
+        if (
+            !datos.cuenta ||
+            !datos.cuenta.mesa ||
+            datos.cuenta.mesa.codigo !== codigoMesa
+        ) {
+            return null;
+        }
+
+        return datos.cuenta;
+
+    } catch (error) {
+        console.error('Error al recuperar cuenta anterior:', error);
+        return null;
+    }
+}
 
 async function cargarCuenta() {
     try {
+        // Primero buscamos una cuenta abierta.
         const respuesta = await fetch(`/api/cuentas/mesa/${codigoMesa}`);
-        const datos = await respuesta.json();
 
-        if (!respuesta.ok) {
-            cuentaActual = null;
+        if (respuesta.ok) {
+            const datos = await respuesta.json();
+
+            cuentaActual = datos.cuenta;
+
+            sessionStorage.setItem(claveCuenta, cuentaActual._id);
+
+        } else {
+            // Si no existe una cuenta abierta, recuperamos la última
+            // cuenta conocida de esta sesión.
+            cuentaActual = await recuperarCuentaCerrada();
+        }
+
+        if (!cuentaActual) {
             informacionCuenta.textContent =
                 'Todavía no tienes una cuenta abierta. Registra tu primer pedido.';
-            formularioPago.style.display = 'none';
+
+            btnAbrirPago.style.display = 'none';
+            listaPagos.textContent = 'Todavía no tienes pagos registrados.';
+
             return;
         }
 
-        cuentaActual = datos.cuenta;
+        const saldo = Number(cuentaActual.saldoPendiente);
 
         informacionCuenta.innerHTML = `
             <p>Total consumido: S/ ${Number(cuentaActual.total).toFixed(2)}</p>
             <p>Total pagado: S/ ${Number(cuentaActual.totalPagado).toFixed(2)}</p>
-            <p>Saldo pendiente: S/ ${Number(cuentaActual.saldoPendiente).toFixed(2)}</p>
+            <p>Saldo pendiente: S/ ${saldo.toFixed(2)}</p>
             <p>Estado: ${cuentaActual.estado}</p>
         `;
 
-        formularioPago.style.display =
-            Number(cuentaActual.saldoPendiente) > 0 ? 'block' : 'none';
+        btnAbrirPago.style.display =
+            saldo > 0 && cuentaActual.estado === 'abierta'
+                ? 'block'
+                : 'none';
 
-        montoPago.max = Number(cuentaActual.saldoPendiente);
+        if (saldo <= 0) {
+            cerrarVentanaPago();
+        }
 
         await cargarPagos();
 
+        if (cuentaActual.estado === 'cerrada' && saldo <= 0) {
+            await gestionarDocumento();
+        }
+
     } catch (error) {
         console.error('Error al cargar cuenta:', error);
-        informacionCuenta.textContent =
-            'No se pudo consultar tu cuenta.';
+        informacionCuenta.textContent = 'No se pudo consultar tu cuenta.';
     }
 }
 
@@ -411,7 +502,7 @@ async function cargarPagos() {
 }
 
 btnRealizarPago.addEventListener('click', async () => {
-    if (!cuentaActual) {
+    if (!cuentaActual || cuentaActual.estado !== 'abierta') {
         alert('No tienes una cuenta abierta.');
         return;
     }
@@ -470,6 +561,7 @@ btnRealizarPago.addEventListener('click', async () => {
         montoPago.value = '';
         referenciaPago.value = '';
 
+        cerrarVentanaPago();
         await cargarCuenta();
 
     } catch (error) {
@@ -482,7 +574,205 @@ btnRealizarPago.addEventListener('click', async () => {
     }
 });
 
+const modalDocumento = document.getElementById('modalDocumento');
+const btnCerrarDocumento = document.getElementById('btnCerrarDocumento');
+const tipoDocumento = document.getElementById('tipoDocumento');
+const datosBoleta = document.getElementById('datosBoleta');
+const datosFactura = document.getElementById('datosFactura');
+const btnGenerarDocumento = document.getElementById('btnGenerarDocumento');
+const resultadoDocumento = document.getElementById('resultadoDocumento');
+
+const nombreBoleta = document.getElementById('nombreBoleta');
+const dniBoleta = document.getElementById('dniBoleta');
+const rucFactura = document.getElementById('rucFactura');
+const razonSocial = document.getElementById('razonSocial');
+const direccionFactura = document.getElementById('direccionFactura');
+
+let documentoActual = null;
+
+function abrirVentanaDocumento() {
+    modalDocumento.style.display = 'flex';
+}
+
+function cerrarVentanaDocumento() {
+    modalDocumento.style.display = 'none';
+}
+
+btnCerrarDocumento.addEventListener('click', cerrarVentanaDocumento);
+
+modalDocumento.addEventListener('click', (event) => {
+    if (event.target === modalDocumento) {
+        cerrarVentanaDocumento();
+    }
+});
+
+tipoDocumento.addEventListener('change', () => {
+    const esBoleta = tipoDocumento.value === 'boleta';
+
+    datosBoleta.style.display = esBoleta ? 'block' : 'none';
+    datosFactura.style.display = esBoleta ? 'none' : 'block';
+});
+
+async function consultarDocumento(cuentaId) {
+    try {
+        const respuesta = await fetch(`/api/documentos/cuenta/${cuentaId}`);
+
+        if (respuesta.status === 404) {
+            return null;
+        }
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(datos.mensaje || 'Error al consultar documento');
+        }
+
+        return datos.documento;
+
+    } catch (error) {
+        console.error('Error al consultar documento:', error);
+        return null;
+    }
+}
+
+function mostrarDocumento(documento) {
+    documentoActual = documento;
+
+    resultadoDocumento.innerHTML = '';
+
+    const informacion = document.createElement('p');
+    informacion.textContent =
+        `${documento.tipo.toUpperCase()} ${documento.numero} generado correctamente.`;
+
+    const enlace = document.createElement('a');
+    enlace.href = `/api/documentos/${documento._id}/pdf`;
+    enlace.textContent = 'Descargar documento PDF';
+    enlace.target = '_blank';
+    enlace.rel = 'noopener';
+
+    resultadoDocumento.append(informacion, enlace);
+}
+
+async function gestionarDocumento() {
+    const documento = await consultarDocumento(cuentaActual._id);
+
+    if (documento) {
+        mostrarDocumento(documento);
+        return;
+    }
+
+    resultadoDocumento.textContent = '';
+
+    const boton = document.getElementById('btnAbrirDocumento');
+
+    if (!boton) {
+        const nuevoBoton = document.createElement('button');
+
+        nuevoBoton.id = 'btnAbrirDocumento';
+        nuevoBoton.className = 'btn-abrir-pago';
+        nuevoBoton.textContent = 'Generar boleta o factura';
+
+        nuevoBoton.addEventListener('click', abrirVentanaDocumento);
+
+        informacionCuenta.appendChild(nuevoBoton);
+    }
+}
+
+btnGenerarDocumento.addEventListener('click', async () => {
+    if (
+        !cuentaActual ||
+        cuentaActual.estado !== 'cerrada' ||
+        Number(cuentaActual.saldoPendiente) > 0
+    ) {
+        alert('La cuenta todavía no está completamente pagada.');
+        return;
+    }
+
+    const tipo = tipoDocumento.value;
+
+    let cliente;
+
+    if (tipo === 'boleta') {
+        cliente = {
+            nombre: nombreBoleta.value.trim(),
+            dni: dniBoleta.value.trim()
+        };
+
+        if (!cliente.nombre) {
+            alert('Ingresa el nombre del cliente.');
+            return;
+        }
+
+        if (cliente.dni && !/^\d{8}$/.test(cliente.dni)) {
+            alert('El DNI debe tener 8 dígitos.');
+            return;
+        }
+
+    } else {
+        cliente = {
+            ruc: rucFactura.value.trim(),
+            razonSocial: razonSocial.value.trim(),
+            direccion: direccionFactura.value.trim()
+        };
+
+        if (
+            !/^\d{11}$/.test(cliente.ruc) ||
+            !cliente.razonSocial ||
+            !cliente.direccion
+        ) {
+            alert('Completa correctamente el RUC, razón social y dirección.');
+            return;
+        }
+    }
+
+    btnGenerarDocumento.disabled = true;
+    btnGenerarDocumento.textContent = 'Generando documento...';
+
+    try {
+        const respuesta = await fetch('/api/documentos', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                cuentaId: cuentaActual._id,
+                tipo,
+                cliente
+            })
+        });
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(datos.mensaje || 'No se pudo generar el documento.');
+        }
+
+        mostrarDocumento(datos.documento);
+
+        const boton = document.getElementById('btnAbrirDocumento');
+
+        if (boton) {
+            boton.remove();
+        }
+
+        alert('Documento generado correctamente.');
+
+    } catch (error) {
+        console.error('Error al generar documento:', error);
+        alert(error.message);
+
+    } finally {
+        btnGenerarDocumento.disabled = false;
+        btnGenerarDocumento.textContent = 'Generar documento';
+    }
+});
+
+cargarCarta();
+cargarMenuDia();
+mostrarCarrito();
+
+cargarPedidos();
 cargarCuenta();
+
+setInterval(cargarPedidos, 5000);
 setInterval(cargarCuenta, 5000);
-
-

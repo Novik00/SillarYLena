@@ -337,3 +337,126 @@ body {
     }
 }
 
+.btn-abrir-pago {
+    display: block;
+    width: 100%;
+    margin: 18px 0;
+    padding: 14px;
+    background: #9b642d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-abrir-pago:hover {
+    background: #80521e;
+}
+
+.modal-pago {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: #00000080;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.contenido-modal-pago {
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px #00000040;
+}
+
+.encabezado-modal-pago {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #b77b38;
+    padding-bottom: 12px;
+}
+
+.encabezado-modal-pago h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+#btnCerrarPago {
+    background: none;
+    border: none;
+    font-size: 30px;
+    color: #292521;
+    cursor: pointer;
+}
+
+#resumenPago {
+    background: #f5f1e9;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+#resumenPago p {
+    margin: 8px 0;
+}
+
+#formularioPago label {
+    display: block;
+    margin: 14px 0 7px;
+    font-weight: bold;
+}
+
+#formularioPago input,
+#formularioPago select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+#btnRealizarPago {
+    width: 100%;
+    margin-top: 20px;
+    padding: 13px;
+    background: #292521;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#btnRealizarPago:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
+#historialPagos {
+    margin-top: 25px;
+}
+
+.pago-comensal {
+    background: white;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+}
+
+@media (max-width: 450px) {
+    .contenido-modal-pago {
+        padding: 17px;
+    }
+}

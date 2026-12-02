@@ -14,6 +14,7 @@ document.getElementById('nombreCajero').textContent =
 const contenedorCuentas = document.getElementById('contenedorCuentas');
 const contenedorPendientes = document.getElementById('contenedorPendientes');
 const tablaHistorial = document.getElementById('tablaHistorial');
+const tablaDocumentos = document.getElementById('tablaDocumentos');
 
 let cuentasActuales = [];
 let pagosActuales = [];
@@ -355,5 +356,83 @@ document.getElementById('cerrarSesion').addEventListener('click', () => {
     window.location.href = '/acceso/caja';
 });
 
+async function cargarDocumentos() {
+    try {
+        const respuesta = await fetch('/api/caja/documentos', {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(datos.mensaje || 'Error al cargar documentos.');
+        }
+
+        const documentos = datos.documentos || [];
+
+        tablaDocumentos.innerHTML = '';
+
+        if (documentos.length === 0) {
+            tablaDocumentos.innerHTML = `
+                    <tr>
+                        <td colspan="8">Todavía no hay boletas ni facturas.</td>
+                    </tr>
+                `;
+            return;
+        }
+
+        documentos.forEach(documento => {
+            const fila = document.createElement('tr');
+
+            const cliente = documento.cliente || {};
+
+            const valores = [
+                documento.numero,
+                documento.tipo.toUpperCase(),
+                cliente.nombre || '-',
+                cliente.dni || cliente.ruc || '-',
+                documento.cuenta?.mesa?.codigo || 'Sin mesa',
+                formatoMoneda(documento.total),
+                new Date(documento.fechaEmision).toLocaleString('es-PE')
+            ];
+
+            valores.forEach(valor => {
+                const celda = document.createElement('td');
+                celda.textContent = valor;
+                fila.appendChild(celda);
+            });
+
+            const celdaPDF = document.createElement('td');
+            const enlacePDF = document.createElement('a');
+
+            enlacePDF.href = `/api/documentos/${documento._id}/pdf`;
+            enlacePDF.textContent = 'Descargar PDF';
+            enlacePDF.target = '_blank';
+
+            celdaPDF.appendChild(enlacePDF);
+            fila.appendChild(celdaPDF);
+
+            tablaDocumentos.appendChild(fila);
+        });
+
+    } catch (error) {
+        console.error('Error al cargar documentos:', error);
+
+        tablaDocumentos.innerHTML = `
+                <tr>
+                    <td colspan="8">No se pudieron cargar los documentos.</td>
+                </tr>
+            `;
+    }
+}
+
+document.getElementById('actualizarDocumentos')
+    .addEventListener('click', cargarDocumentos);
+
 cargarDatos();
+cargarDocumentos();
+
 setInterval(cargarDatos, 10000);
+setInterval(cargarDocumentos, 15000);

@@ -17,6 +17,7 @@ const cajeroRoutes = require('./routes/cajeroRoutes');
 const cajaRoutes = require('./routes/cajaRoutes');
 const cocineroRoutes = require('./routes/cocineroRoutes');
 const chatRoutes = require('./routes/chatRoutes');
+const documentoRoutes = require('./routes/documentoRoutes');
 
 dotenv.config();
 
@@ -39,6 +40,7 @@ app.use('/api/cajeros', cajeroRoutes);
 app.use('/api/caja', cajaRoutes);
 app.use('/api/cocina', cocineroRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/documentos', documentoRoutes);
 
 
 app.use(express.static('public'));

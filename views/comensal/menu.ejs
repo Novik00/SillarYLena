@@ -103,6 +103,48 @@
     </main>
 
     <script src="/js/comensal.js"></script>
+
+
+    <!-- Chat inteligente -->
+    <div id="chat-widget">
+        <button id="btnAbrirChat" aria-label="Abrir asistente virtual">
+            💬
+        </button>
+
+        <div id="ventanaChat" class="ventana-chat" style="display: none;">
+
+            <div class="chat-encabezado">
+                <div>
+                    <strong>Asistente Sillar & Leña</strong>
+                    <small>Estoy aquí para ayudarte</small>
+                </div>
+
+                <button id="btnCerrarChat" aria-label="Cerrar chat">
+                    ×
+                </button>
+            </div>
+
+            <div id="mensajesChat" class="mensajes-chat">
+                <div class="mensaje-chat mensaje-bot">
+                    ¡Hola! Bienvenido a Sillar & Leña.
+                    ¿Te ayudo a elegir algo de nuestro menú?
+                </div>
+            </div>
+
+            <form id="formularioChat" class="formulario-chat">
+                <input type="text" id="entradaChat" placeholder="Escribe tu pregunta..." maxlength="1000"
+                    autocomplete="off" required>
+
+                <button type="submit" id="btnEnviarChat">
+                    Enviar
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <script src="/js/comensal.js"></script>
+    <script src="/js/chat.js"></script>
 </body>
 
 </html>

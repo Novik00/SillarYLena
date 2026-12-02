@@ -200,3 +200,140 @@ body {
     color: #80521e;
     font-weight: bold;
 }
+
+
+/* CHAT INTELIGENTE */
+
+#chat-widget {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 1000;
+    font-family: Arial, sans-serif;
+}
+
+#btnAbrirChat {
+    width: 60px;
+    height: 60px;
+    border: none;
+    border-radius: 50%;
+    background: #292521;
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px #00000040;
+}
+
+.ventana-chat {
+    width: 340px;
+    height: 460px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px #00000035;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-encabezado {
+    background: #292521;
+    color: white;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-encabezado strong,
+.chat-encabezado small {
+    display: block;
+}
+
+.chat-encabezado small {
+    color: #d5a253;
+    margin-top: 5px;
+}
+
+#btnCerrarChat {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.mensajes-chat {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f5f1e9;
+}
+
+.mensaje-chat {
+    max-width: 85%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.mensaje-bot {
+    align-self: flex-start;
+    background: white;
+    color: #292521;
+    border: 1px solid #e5dfd4;
+}
+
+.mensaje-usuario {
+    align-self: flex-end;
+    background: #9b642d;
+    color: white;
+}
+
+.formulario-chat {
+    display: flex;
+    padding: 12px;
+    gap: 8px;
+    border-top: 1px solid #ddd;
+}
+
+#entradaChat {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+}
+
+#btnEnviarChat {
+    background: #292521;
+    color: white;
+    border: none;
+    padding: 10px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#btnEnviarChat:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
+@media (max-width: 450px) {
+    #chat-widget {
+        right: 12px;
+        bottom: 12px;
+    }
+
+    .ventana-chat {
+        width: calc(100vw - 24px);
+        height: 430px;
+    }
+}
+

@@ -16,6 +16,7 @@ const crearAdmin = require('./services/crearAdmin');
 const cajeroRoutes = require('./routes/cajeroRoutes');
 const cajaRoutes = require('./routes/cajaRoutes');
 const cocineroRoutes = require('./routes/cocineroRoutes');
+const chatRoutes = require('./routes/chatRoutes');
 
 dotenv.config();
 
@@ -37,7 +38,11 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/cajeros', cajeroRoutes);
 app.use('/api/caja', cajaRoutes);
 app.use('/api/cocina', cocineroRoutes);
+app.use('/api/chat', chatRoutes);
+
+
 app.use(express.static('public'));
+
 
 
 app.get('/', (req, res) => {

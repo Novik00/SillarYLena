@@ -10,7 +10,7 @@ const Cuenta = require('../models/Cuenta');
 const Pago = require('../models/Pago');
 const Pedido = require('../models/Pedido');
 
-// GENERAR BOLETA O FACTURA
+
 router.post('/', async (req, res) => {
     try {
         const { cuentaId, tipo, cliente } = req.body;
@@ -127,7 +127,6 @@ router.post('/', async (req, res) => {
             };
         }
 
-        // Numeración independiente por tipo de documento
         const cantidadDocumentos = await Documento.countDocuments({
             tipo
         });
@@ -167,8 +166,6 @@ router.post('/', async (req, res) => {
     }
 });
 
-
-// CONSULTAR DOCUMENTO DE UNA CUENTA
 router.get('/cuenta/:cuentaId', async (req, res) => {
     try {
         const documento = await Documento.findOne({
@@ -192,16 +189,12 @@ router.get('/cuenta/:cuentaId', async (req, res) => {
     }
 });
 
-
-// DESCARGAR DOCUMENTO PDF
 router.get('/:id/pdf', async (req, res) => {
     try {
         const documento = await Documento.findById(req.params.id)
             .populate({
                 path: 'cuenta',
-                populate: {
-                    path: 'mesa'
-                }
+                populate: { path: 'mesa' }
             });
 
         if (!documento) {
@@ -214,7 +207,7 @@ router.get('/:id/pdf', async (req, res) => {
 
         if (!cuenta) {
             return res.status(404).json({
-                mensaje: 'No se encontró la cuenta relacionada con el documento.'
+                mensaje: 'No se encontró la cuenta.'
             });
         }
 
@@ -222,9 +215,24 @@ router.get('/:id/pdf', async (req, res) => {
             cuenta: cuenta._id
         });
 
+        const detallePlatos = [];
+
+        pedidos.forEach(pedido => {
+            pedido.platos.forEach(plato => {
+                detallePlatos.push(plato);
+            });
+        });
+
+        const altura = Math.max(650, 570 + detallePlatos.length * 38);
+
         const pdf = new PDFDocument({
-            size: 'A4',
-            margin: 50
+            size: [226.77, altura],
+            margins: {
+                top: 22,
+                bottom: 22,
+                left: 18,
+                right: 18
+            }
         });
 
         res.setHeader('Content-Type', 'application/pdf');
@@ -236,82 +244,209 @@ router.get('/:id/pdf', async (req, res) => {
 
         pdf.pipe(res);
 
-        pdf.fontSize(22)
-            .text('SILLAR & LEÑA', { align: 'center' });
+        const centro = { align: 'center' };
+        const ancho = pdf.page.width - 36;
 
-        pdf.moveDown(0.5);
+        function linea() {
+            const y = pdf.y;
+            pdf.moveTo(18, y)
+                .lineTo(pdf.page.width - 18, y)
+                .lineWidth(0.7)
+                .dash(2, { space: 2 })
+                .strokeColor('#777777')
+                .stroke()
+                .undash();
 
-        pdf.fontSize(11)
-            .text('Restaurante - Arequipa', { align: 'center' });
+            pdf.moveDown(0.8);
+        }
 
-        pdf.moveDown(1);
+        function textoCentrado(texto, tamano = 9) {
+            pdf.fontSize(tamano)
+                .text(texto, 18, pdf.y, {
+                    width: ancho,
+                    align: 'center'
+                });
+        }
 
-        pdf.fontSize(17)
-            .text(documento.tipo.toUpperCase(), { align: 'center' });
+        pdf.fillColor('#292521')
+            .font('Helvetica-Bold')
+            .fontSize(19)
+            .text('SILLAR & LEÑA', centro);
 
-        pdf.fontSize(12)
-            .text(`Documento: ${documento.numero}`, { align: 'center' });
+        pdf.moveDown(0.3);
 
-        pdf.moveDown(1);
+        pdf.font('Helvetica')
+            .fontSize(9)
+            .text('RESTAURANTE AREQUIPEÑO', centro);
+
+        pdf.fontSize(8)
+            .text('Arequipa - Perú', centro);
+
+        pdf.moveDown(0.7);
+
+        linea();
+
+        pdf.font('Helvetica-Bold')
+            .fontSize(15)
+            .text(
+                documento.tipo === 'boleta'
+                    ? 'BOLETA INTERNA'
+                    : 'FACTURA INTERNA',
+                centro
+            );
+
+        pdf.moveDown(0.3);
 
         pdf.fontSize(10)
-            .text('DOCUMENTO INTERNO - NO VÁLIDO COMO COMPROBANTE DE PAGO', {
-                align: 'center'
-            });
+            .text(documento.numero, centro);
 
-        pdf.moveDown(2);
+        pdf.moveDown(0.7);
 
-        pdf.fontSize(12).text('DATOS DEL CLIENTE');
+        linea();
 
-        pdf.fontSize(10)
-            .text(`Nombre / Razón social: ${documento.cliente.nombre}`);
+        pdf.font('Helvetica-Bold')
+            .fontSize(9)
+            .text('DATOS DEL CLIENTE');
+
+        pdf.moveDown(0.4);
+
+        pdf.font('Helvetica')
+            .fontSize(8)
+            .text(`Cliente: ${documento.cliente.nombre}`);
 
         if (documento.tipo === 'boleta') {
             pdf.text(`DNI: ${documento.cliente.dni || 'No registrado'}`);
         } else {
             pdf.text(`RUC: ${documento.cliente.ruc}`);
-            pdf.text(`Dirección: ${documento.cliente.direccion}`);
+            pdf.text(`Razon social: ${documento.cliente.razonSocial}`);
+            pdf.text(`Direccion: ${documento.cliente.direccion}`);
         }
 
-        pdf.moveDown(1);
+        pdf.moveDown(0.5);
 
-        pdf.fontSize(12).text('DATOS DE LA CUENTA');
+        linea();
 
-        pdf.fontSize(10)
-            .text(`Mesa: ${cuenta.mesa ? cuenta.mesa.codigo : 'No disponible'}`)
-            .text(`Fecha de emisión: ${documento.fechaEmision.toLocaleString('es-PE', {
+        pdf.font('Helvetica-Bold')
+            .fontSize(9)
+            .text('DATOS DEL CONSUMO');
+
+        pdf.moveDown(0.4);
+
+        pdf.font('Helvetica')
+            .fontSize(8)
+            .text(`Mesa: ${cuenta.mesa?.codigo || 'No disponible'}`);
+
+        pdf.text(
+            `Fecha: ${new Date(documento.fechaEmision).toLocaleString('es-PE', {
                 timeZone: 'America/Lima'
-            })}`);
+            })}`
+        );
 
-        pdf.moveDown(1);
+        pdf.moveDown(0.5);
 
-        pdf.fontSize(12).text('RESUMEN DE PEDIDOS');
+        linea();
 
-        if (pedidos.length === 0) {
-            pdf.fontSize(10).text('Detalle de pedidos no disponible.');
+        pdf.font('Helvetica-Bold')
+            .fontSize(9)
+            .text('DETALLE DE CONSUMO');
+
+        pdf.moveDown(0.6);
+
+        pdf.font('Helvetica-Bold')
+            .fontSize(8);
+
+        pdf.text('CANT.  DESCRIPCION', 18, pdf.y, {
+            width: 115
+        });
+
+        pdf.text('IMPORTE', 135, pdf.y - 9, {
+            width: 73,
+            align: 'right'
+        });
+
+        pdf.moveDown(0.5);
+
+        linea();
+
+        pdf.font('Helvetica')
+            .fontSize(8)
+            .fillColor('#292521');
+
+        if (detallePlatos.length === 0) {
+            pdf.text('Detalle no disponible.');
         } else {
-            pedidos.forEach(pedido => {
-                pedido.platos.forEach(plato => {
-                    pdf.fontSize(10).text(
-                        `${plato.cantidad} x ${plato.nombre} - S/ ${Number(plato.subtotal).toFixed(2)}`
-                    );
+            detallePlatos.forEach(plato => {
+                const cantidad = Number(plato.cantidad);
+                const subtotal = Number(plato.subtotal);
+
+                const nombre = plato.nombre || 'Plato';
+
+                const inicioY = pdf.y;
+
+                pdf.text(`${cantidad} x ${nombre}`, 18, inicioY, {
+                    width: 125,
+                    lineBreak: true
                 });
+
+                pdf.text(
+                    `S/ ${subtotal.toFixed(2)}`,
+                    135,
+                    inicioY,
+                    {
+                        width: 73,
+                        align: 'right'
+                    }
+                );
+
+                pdf.moveDown(0.5);
             });
         }
 
+        linea();
+
+        // TOTAL
+        pdf.font('Helvetica-Bold')
+            .fontSize(12)
+            .text(
+                `TOTAL: S/ ${Number(documento.total).toFixed(2)}`,
+                18,
+                pdf.y,
+                {
+                    width: ancho,
+                    align: 'right'
+                }
+            );
+
         pdf.moveDown(1);
 
-        pdf.fontSize(12)
-            .text(`TOTAL: S/ ${Number(documento.total).toFixed(2)}`, {
-                align: 'right'
-            });
+        linea();
+
+        // AVISO LEGAL
+        pdf.font('Helvetica-Bold')
+            .fontSize(8)
+            .text(
+                'DOCUMENTO INTERNO',
+                centro
+            );
+
+        pdf.moveDown(0.3);
+
+        pdf.font('Helvetica')
+            .fontSize(7)
 
         pdf.moveDown(1);
 
-        pdf.fontSize(9)
-            .text('Gracias por visitar Sillar & Leña.', {
-                align: 'center'
-            });
+        pdf.font('Helvetica-Bold')
+            .fontSize(10)
+            .text('¡GRACIAS POR SU PREFERENCIA!', centro);
+
+        pdf.moveDown(0.4);
+
+        pdf.font('Helvetica')
+            .fontSize(8)
+            .text('Esperamos verte pronto.', centro);
+
+        pdf.moveDown(1);
 
         pdf.end();
 
@@ -325,5 +460,6 @@ router.get('/:id/pdf', async (req, res) => {
         }
     }
 });
+
 
 module.exports = router;

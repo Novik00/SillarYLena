@@ -18,6 +18,8 @@ const cajaRoutes = require('./routes/cajaRoutes');
 const cocineroRoutes = require('./routes/cocineroRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const documentoRoutes = require('./routes/documentoRoutes');
+const inventarioRoutes = require('./routes/inventarioRoutes');
+const recetaRoutes = require('./routes/recetaRoutes');
 
 dotenv.config();
 
@@ -41,11 +43,10 @@ app.use('/api/caja', cajaRoutes);
 app.use('/api/cocina', cocineroRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/documentos', documentoRoutes);
-
+app.use('/api/inventario', inventarioRoutes);
+app.use('/api/recetas', recetaRoutes);
 
 app.use(express.static('public'));
-
-
 
 app.get('/', (req, res) => {
     res.render('inicio/index');
@@ -103,6 +104,10 @@ app.get('/menu/:codigoMesa', (req, res) => {
     res.render('comensal/menu', {
         codigoMesa: req.params.codigoMesa
     });
+});
+
+app.get('/admin/inventario', (req, res) => {
+    res.render('admin/inventario');
 });
 
 

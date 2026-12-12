@@ -1,5 +1,4 @@
 const codigoMesa = document.getElementById('codigoMesa').textContent.trim();
-
 const listaCarta = document.getElementById('listaCarta');
 const listaMenuDia = document.getElementById('listaMenuDia');
 const listaCarrito = document.getElementById('listaCarrito');
@@ -7,26 +6,95 @@ const totalCarrito = document.getElementById('totalCarrito');
 const btnConfirmarPedido = document.getElementById('btnConfirmarPedido');
 
 let carrito = [];
+let platosCartaDisponibles = [];
+let platosMenuDisponibles = [];
+let categoriaActiva = 'Todos';
 
-function agregarAlCarrito(plato, seccion) {
-    const existente = carrito.find(item =>
-        item.id === plato._id && item.seccion === seccion
-    );
+const categoriasCarta = [
+    'Todos',
+    'Carnes',
+    'Pastas',
+    'Criollos',
+    'Bebidas',
+    'Entradas',
+    'Postres',
+    'Otros'
+];
 
-    if (existente) {
-        existente.cantidad++;
-    } else {
-        carrito.push({
-            id: plato._id,
-            nombre: plato.nombre,
-            precio: Number(plato.precio),
-            cantidad: 1,
-            seccion
-        });
-    }
+
+
+function agregarPlatosDesdeChat(acciones) {
+    if (!Array.isArray(acciones)) return;
+    acciones.forEach(accion => {
+        const platoCarta = platosCartaDisponibles.find(
+            item => String(item._id) === String(accion.id)
+        );
+
+        const platoMenu = platosMenuDisponibles.find(
+            item => String(item._id) === String(accion.id)
+        );
+
+        const plato = platoCarta || platoMenu;
+        if(!plato) return;
+        const seccion = platoCarta ? 'carta' : 'menu';
+        const existente = carrito.find(
+            item => String(item.id) === String(plato._id) &&
+                    item.seccion === seccion
+        );
+
+        if (accion.tipo === 'agregar') {
+            if (existente) {
+                existente.cantidad += accion.cantidad;
+            } else {
+                carrito.push({
+                    id: plato._id,
+                    nombre: plato.nombre,
+                    precio: Number(plato.precio),
+                    cantidad: accion.cantidad,
+                    seccion
+                });
+            }
+        }
+
+        else if (accion.tipo === 'establecer') {
+            if (existente) {
+                existente.cantidad = accion.cantidad;
+            } else {
+                carrito.push({
+                    id: plato._id,
+                    nombre: plato.nombre,
+                    precio: Number(plato.precio),
+                    cantidad: accion.cantidad,
+                    seccion
+                });
+            }
+        }
+
+        else if (accion.tipo === 'quitar') {
+            if (existente) {
+                existente.cantidad -= accion.cantidad;
+
+                if (existente.cantidad <= 0) {
+                    carrito = carrito.filter(item =>
+                        !(String(item.id) === String(plato._id) &&
+                          item.seccion === seccion)
+                    );
+                }
+            }
+        }
+
+        else if (accion.tipo === 'eliminar') {
+            carrito = carrito.filter(item =>
+                !(String(item.id) === String(plato._id) &&
+                  item.seccion === seccion)
+            );
+        }
+    });
 
     mostrarCarrito();
 }
+
+
 
 function mostrarCarrito() {
     listaCarrito.innerHTML = '';
@@ -99,9 +167,25 @@ function eliminarDelCarrito(index) {
 }
 
 
+
 function crearTarjeta(plato, seccion) {
     const item = document.createElement('div');
     item.className = 'plato-comensal';
+
+    const imagen = document.createElement('img');
+    imagen.className = 'imagen-plato';
+    imagen.src = plato.imagen
+        ? `/img/platos/${plato.imagen}`
+        : '/img/platos/sin-imagen.jpg';
+    imagen.alt = plato.nombre;
+
+    imagen.onerror = () => {
+        imagen.style.display = 'none';
+    };
+
+    // Información del plato
+    const informacion = document.createElement('div');
+    informacion.className = 'informacion-plato';
 
     const nombre = document.createElement('h3');
     nombre.textContent = plato.nombre;
@@ -112,6 +196,7 @@ function crearTarjeta(plato, seccion) {
     const precio = document.createElement('strong');
     precio.textContent = `S/ ${Number(plato.precio).toFixed(2)}`;
 
+    // Botón para agregar
     const boton = document.createElement('button');
     boton.className = 'btn-agregar';
     boton.textContent = 'Agregar al pedido';
@@ -120,9 +205,96 @@ function crearTarjeta(plato, seccion) {
         agregarAlCarrito(plato, seccion);
     });
 
-    item.append(nombre, descripcion, precio, boton);
+    informacion.append(nombre, descripcion, precio, boton);
+    item.append(imagen, informacion);
 
     return item;
+}
+
+function obtenerCategoria(plato) {
+    const categoria = (plato.categoria || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+    if (categoria.includes('carne') || categoria.includes('parrilla')) {
+        return 'Carnes';
+    }
+
+    if (categoria.includes('pasta')) {
+        return 'Pastas';
+    }
+
+    if (categoria.includes('crioll')) {
+        return 'Criollos';
+    }
+
+    if (categoria.includes('bebida') || categoria.includes('jugo')) {
+        return 'Bebidas';
+    }
+
+    if (categoria.includes('entrada')) {
+        return 'Entradas';
+    }
+
+    if (categoria.includes('postre') || categoria.includes('dulce')) {
+        return 'Postres';
+    }
+
+    return 'Otros';
+}
+
+function crearFiltrosCarta() {
+    let contenedor = document.getElementById('filtrosCarta');
+
+    if (!contenedor) {
+        contenedor = document.createElement('div');
+        contenedor.id = 'filtrosCarta';
+        contenedor.className = 'filtros-carta';
+
+        listaCarta.parentElement.insertBefore(contenedor, listaCarta);
+    }
+
+    contenedor.innerHTML = '';
+
+    categoriasCarta.forEach(categoria => {
+        const boton = document.createElement('button');
+
+        boton.type = 'button';
+        boton.className = 'filtro-categoria';
+        boton.textContent = categoria;
+
+        if (categoria === categoriaActiva) {
+            boton.classList.add('activo');
+        }
+
+        boton.addEventListener('click', () => {
+            categoriaActiva = categoria;
+            filtrarCarta();
+        });
+
+        contenedor.appendChild(boton);
+    });
+}
+
+function filtrarCarta() {
+    listaCarta.innerHTML = '';
+
+    const platosFiltrados = categoriaActiva === 'Todos'
+        ? platosCartaDisponibles
+        : platosCartaDisponibles.filter(
+            plato => obtenerCategoria(plato) === categoriaActiva
+        );
+
+    if (platosFiltrados.length === 0) {
+        listaCarta.textContent = 'No hay platos disponibles en esta categoría.';
+    } else {
+        platosFiltrados.forEach(plato => {
+            listaCarta.appendChild(crearTarjeta(plato, 'carta'));
+        });
+    }
+
+    crearFiltrosCarta();
 }
 
 async function cargarCarta() {
@@ -136,24 +308,21 @@ async function cargarCarta() {
             throw new Error('Formato de carta inesperado');
         }
 
-        listaCarta.innerHTML = '';
+        platosCartaDisponibles = platos.filter(plato => plato.disponible);
 
-        const disponibles = platos.filter(plato => plato.disponible);
-
-        if (disponibles.length === 0) {
+        if (platosCartaDisponibles.length === 0) {
             listaCarta.textContent = 'No hay platos disponibles por el momento.';
             return;
         }
 
-        disponibles.forEach(plato => {
-            listaCarta.appendChild(crearTarjeta(plato, 'carta'));
-        });
+        filtrarCarta();
 
     } catch (error) {
         listaCarta.textContent = 'No se pudo cargar la carta.';
         console.error(error);
     }
 }
+
 
 async function cargarMenuDia() {
     try {
@@ -186,6 +355,7 @@ async function cargarMenuDia() {
         }
 
         const disponibles = menuActual.platos.filter(plato => plato.disponible);
+        platosMenuDisponibles = disponibles;
 
         if (disponibles.length === 0) {
             listaMenuDia.textContent = 'El menú del día está agotado.';
@@ -486,6 +656,7 @@ async function cargarPagos() {
 
             const estado = document.createElement('p');
             estado.textContent = `Estado: ${pago.estado.toUpperCase()}`;
+            estado.className = `estado-pago ${pago.estado}`;
 
             const referencia = document.createElement('p');
             referencia.textContent =

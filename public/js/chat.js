@@ -21,13 +21,10 @@ btnCerrarChat.addEventListener('click', () => {
 
 function agregarMensaje(texto, tipo) {
     const mensaje = document.createElement('div');
-
     mensaje.className = `mensaje-chat mensaje-${tipo}`;
     mensaje.textContent = texto;
-
     mensajesChat.appendChild(mensaje);
     mensajesChat.scrollTop = mensajesChat.scrollHeight;
-
     return mensaje;
 }
 
@@ -70,8 +67,13 @@ formularioChat.addEventListener('submit', async (e) => {
         }
 
         cargando.textContent = datos.respuesta;
+        if (
+            Array.isArray(datos.acciones) &&
+            datos.acciones.length > 0
+        ) {
+            agregarPlatosDesdeChat(datos.acciones);
+        }
 
-        // Guardar los mensajes para mantener el contexto
         historialChat.push({
             role: 'user',
             text: mensaje
@@ -84,7 +86,6 @@ formularioChat.addEventListener('submit', async (e) => {
 
     } catch (error) {
         console.error('Error en el chat:', error);
-
         cargando.textContent =
             'Lo siento, no pude responder en este momento. Inténtalo nuevamente.';
 

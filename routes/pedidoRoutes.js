@@ -1,164 +1,192 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
-
 const Pedido = require('../models/Pedido');
 const Cuenta = require('../models/Cuenta');
 const Mesa = require('../models/Mesa');
 const Plato = require('../models/Plato');
 const MenuDelDia = require('../models/MenuDelDia');
+
 const verificarCocinero = require('../middleware/authCocinero');
+const { descontarIngredientes } = require('../services/inventarioService');
+
+function crearError(mensaje, estado = 400) {
+    const error = new Error(mensaje);
+    error.status = estado;
+    return error;
+}
 
 router.post('/', async (req, res) => {
+    const session = await mongoose.startSession();
+
     try {
         const { codigoMesa, platos } = req.body;
 
         if (!codigoMesa || !Array.isArray(platos) || platos.length === 0) {
-            return res.status(400).json({
-                mensaje: 'Debes indicar la mesa y al menos un plato'
-            });
+            throw crearError('Debes indicar la mesa y al menos un plato');
         }
 
-        const mesa = await Mesa.findOne({ codigo: codigoMesa });
+        let resultadoPedido;
+        let resultadoCuenta;
 
-        if (!mesa) {
-            return res.status(404).json({
-                mensaje: 'Mesa no encontrada'
-            });
-        }
+        await session.withTransaction(async () => {
+            const mesa = await Mesa.findOne({
+                codigo: codigoMesa
+            }).session(session);
 
-        let cuenta = await Cuenta.findOne({
-            mesa: mesa._id,
-            estado: 'abierta'
-        });
-
-        if (!cuenta) {
-            cuenta = new Cuenta({
-                mesa: mesa._id
-            });
-            await cuenta.save();
-            mesa.estado = 'ocupada';
-            await mesa.save();
-        }
-
-        const fechaHoy = new Intl.DateTimeFormat('en-CA', {
-            timeZone: 'America/Lima',
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit'
-        }).format(new Date());
-
-        const inicioDia = new Date(`${fechaHoy}T00:00:00.000Z`);
-        const finDia = new Date(inicioDia);
-
-        finDia.setUTCDate(finDia.getUTCDate() + 1);
-
-        const menuDelDia = await MenuDelDia.findOne({
-            fecha: {
-                $gte: inicioDia,
-                $lt: finDia
-            }
-        });
-
-        const platosPedido = [];
-        let totalPedido = 0;
-
-        for (const item of platos) {
-            const { platoId, seccion, cantidad } = item;
-
-            if (!Number.isInteger(cantidad) || cantidad < 1) {
-                return res.status(400).json({
-                    mensaje: 'La cantidad debe ser un número entero mayor a cero'
-                });
+            if (!mesa) {
+                throw crearError('Mesa no encontrada', 404);
             }
 
-            if (!['carta', 'menu-del-dia'].includes(seccion)) {
-                return res.status(400).json({
-                    mensaje: 'La sección debe ser carta o menu-del-dia'
-                });
-            }
+            const fechaHoy = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'America/Lima',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).format(new Date());
 
-            let platoEncontrado;
+            const inicioDia = new Date(`${fechaHoy}T00:00:00.000Z`);
+            const finDia = new Date(inicioDia);
+            finDia.setUTCDate(finDia.getUTCDate() + 1);
 
-            if (seccion === 'carta') {
-                platoEncontrado = await Plato.findById(platoId);
+            const menuDelDia = await MenuDelDia.findOne({
+                fecha: {
+                    $gte: inicioDia,
+                    $lt: finDia
+                }
+            }).session(session);
 
-                if (!platoEncontrado) {
-                    return res.status(404).json({
-                        mensaje: 'Plato de la carta no encontrado'
-                    });
+            const platosPedido = [];
+            let totalPedido = 0;
+
+            for (const item of platos) {
+                const { platoId, seccion, cantidad } = item;
+
+                if (!mongoose.isValidObjectId(platoId)) {
+                    throw crearError('Identificador de plato no válido');
+                }
+
+                if (!Number.isInteger(cantidad) || cantidad < 1) {
+                    throw crearError(
+                        'La cantidad debe ser un número entero mayor a cero'
+                    );
+                }
+
+                if (!['carta', 'menu-del-dia'].includes(seccion)) {
+                    throw crearError(
+                        'La sección debe ser carta o menu-del-dia'
+                    );
+                }
+
+                let platoEncontrado;
+
+                if (seccion === 'carta') {
+                    platoEncontrado = await Plato.findById(
+                        platoId
+                    ).session(session);
+
+                    if (!platoEncontrado) {
+                        throw crearError(
+                            'Plato de la carta no encontrado',
+                            404
+                        );
+                    }
+                } else {
+                    if (!menuDelDia) {
+                        throw crearError(
+                            'No existe un menú del día para hoy',
+                            404
+                        );
+                    }
+
+                    platoEncontrado = menuDelDia.platos.id(platoId);
+
+                    if (!platoEncontrado) {
+                        throw crearError(
+                            'Plato del menú del día no encontrado',
+                            404
+                        );
+                    }
                 }
 
                 if (!platoEncontrado.disponible) {
-                    return res.status(400).json({
-                        mensaje: `El plato ${platoEncontrado.nombre} está agotado`
-                    });
+                    throw crearError(
+                        `El plato ${platoEncontrado.nombre} está agotado`
+                    );
                 }
 
-            } else {
-                if (!menuDelDia) {
-                    return res.status(404).json({
-                        mensaje: 'No existe un menú del día para hoy'
-                    });
-                }
+                const subtotal = platoEncontrado.precio * cantidad;
 
-                platoEncontrado = menuDelDia.platos.id(platoId);
+                platosPedido.push({
+                    platoId: platoEncontrado._id,
+                    nombre: platoEncontrado.nombre,
+                    seccion,
+                    cantidad,
+                    precio: platoEncontrado.precio,
+                    subtotal
+                });
 
-                if (!platoEncontrado) {
-                    return res.status(404).json({
-                        mensaje: 'Plato del menú del día no encontrado'
-                    });
-                }
-
-                if (!platoEncontrado.disponible) {
-                    return res.status(400).json({
-                        mensaje: `El plato ${platoEncontrado.nombre} está agotado`
-                    });
-                }
+                totalPedido += subtotal;
             }
 
-            const subtotal = platoEncontrado.precio * cantidad;
+            await descontarIngredientes(platosPedido, session);
 
-            platosPedido.push({
-                platoId: platoEncontrado._id,
-                nombre: platoEncontrado.nombre,
-                seccion,
-                cantidad,
-                precio: platoEncontrado.precio,
-                subtotal
+            let cuenta = await Cuenta.findOne({
+                mesa: mesa._id,
+                estado: 'abierta'
+            }).session(session);
+
+            if (!cuenta) {
+                cuenta = new Cuenta({
+                    mesa: mesa._id
+                });
+
+                await cuenta.save({ session });
+
+                mesa.estado = 'ocupada';
+                await mesa.save({ session });
+            }
+
+            const nuevoPedido = new Pedido({
+                cuenta: cuenta._id,
+                mesa: mesa._id,
+                platos: platosPedido,
+                total: totalPedido
             });
 
-            totalPedido += subtotal;
-        }
+            await nuevoPedido.save({ session });
 
-        const nuevoPedido = new Pedido({
-            cuenta: cuenta._id,
-            mesa: mesa._id,
-            platos: platosPedido,
-            total: totalPedido
+            cuenta.total += totalPedido;
+            cuenta.saldoPendiente += totalPedido;
+
+            await cuenta.save({ session });
+
+            resultadoPedido = nuevoPedido;
+            resultadoCuenta = cuenta;
         });
-
-        await nuevoPedido.save();
-
-        cuenta.total += totalPedido;
-        cuenta.saldoPendiente += totalPedido;
-
-        await cuenta.save();
 
         res.status(201).json({
-            mensaje: 'Pedido registrado correctamente',
-            pedido: nuevoPedido,
+            mensaje: 'Pedido registrado y stock actualizado correctamente',
+            pedido: resultadoPedido,
             cuenta: {
-                total: cuenta.total,
-                totalPagado: cuenta.totalPagado,
-                saldoPendiente: cuenta.saldoPendiente
+                total: resultadoCuenta.total,
+                totalPagado: resultadoCuenta.totalPagado,
+                saldoPendiente: resultadoCuenta.saldoPendiente
             }
         });
 
     } catch (error) {
-        res.status(500).json({
-            mensaje: 'Error al registrar el pedido',
+        console.error('ERROR AL REGISTRAR PEDIDO:', error);
+
+        res.status(error.status || 500).json({
+            mensaje: error.status
+                ? error.message
+                : 'Error al registrar el pedido',
             error: error.message
         });
+
+    } finally {
+        await session.endSession();
     }
 });
 
@@ -207,7 +235,6 @@ router.get('/cocina', verificarCocinero, async (req, res) => {
     }
 });
 
-
 router.get('/mesa/:codigoMesa', async (req, res) => {
     try {
         const mesa = await Mesa.findOne({
@@ -220,13 +247,11 @@ router.get('/mesa/:codigoMesa', async (req, res) => {
             });
         }
 
-        // Buscar la cuenta abierta de la visita actual
         const cuenta = await Cuenta.findOne({
             mesa: mesa._id,
             estado: 'abierta'
         });
 
-        // Si no existe una cuenta abierta, no hay pedidos actuales
         if (!cuenta) {
             return res.json({
                 mensaje: 'No hay pedidos en esta visita',
@@ -235,7 +260,6 @@ router.get('/mesa/:codigoMesa', async (req, res) => {
             });
         }
 
-        // Obtener solamente los pedidos de esa cuenta
         const pedidos = await Pedido.find({
             mesa: mesa._id,
             cuenta: cuenta._id
@@ -292,10 +316,10 @@ router.put('/:id/estado', verificarCocinero, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('ERROR AL REGISTRAR PEDIDO:', error);
+        console.error('ERROR AL ACTUALIZAR PEDIDO:', error);
 
         res.status(500).json({
-            mensaje: 'Error al registrar el pedido',
+            mensaje: 'Error al actualizar el pedido',
             error: error.message
         });
     }

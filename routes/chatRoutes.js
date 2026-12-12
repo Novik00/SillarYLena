@@ -44,9 +44,10 @@ router.post('/', async (req, res) => {
         );
 
         res.json({
-            respuesta
+            respuesta: respuesta.respuesta,
+            acciones: respuesta.acciones
         });
-
+        
     } catch (error) {
         console.error('Error en el chat inteligente:', error);
 

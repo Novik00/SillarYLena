@@ -460,3 +460,822 @@ body {
         padding: 17px;
     }
 }
+
+.contenido {
+    width: 92%;
+    max-width: 1200px;
+}
+
+#listaCarta,
+#listaMenuDia {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    align-items: stretch;
+}
+
+.plato-comensal {
+    background: #fff;
+    padding: 20px;
+    border-radius: 14px;
+    margin-bottom: 0;
+    box-shadow: 0 4px 14px #29252112;
+    border: 1px solid #e8dfd2;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.plato-comensal:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px #29252120;
+}
+
+.plato-comensal h3 {
+    color: #292521;
+    font-size: 19px;
+    margin: 0 0 10px;
+}
+
+.plato-comensal p {
+    color: #777;
+    line-height: 1.5;
+    flex-grow: 1;
+}
+
+.plato-comensal strong {
+    display: block;
+    color: #9b642d;
+    font-size: 21px;
+    margin-top: 10px;
+}
+
+.btn-agregar {
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    background: #292521;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.btn-agregar:hover {
+    background: #9b642d;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    #listaCarta,
+    #listaMenuDia {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .contenido {
+        width: 94%;
+    }
+
+    #listaCarta,
+    #listaMenuDia {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .plato-comensal {
+        padding: 13px;
+    }
+
+    .plato-comensal h3 {
+        font-size: 16px;
+    }
+
+    .plato-comensal p {
+        font-size: 13px;
+    }
+
+    .plato-comensal strong {
+        font-size: 18px;
+    }
+
+    .btn-agregar {
+        padding: 10px 5px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 360px) {
+    #listaCarta,
+    #listaMenuDia {
+        grid-template-columns: 1fr;
+    }
+}
+
+.plato-comensal {
+    padding: 0;
+    overflow: hidden;
+}
+
+.imagen-plato {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+}
+
+.informacion-plato {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.informacion-plato h3 {
+    margin-top: 0;
+}
+
+.informacion-plato p {
+    flex-grow: 1;
+}
+
+.informacion-plato .btn-agregar {
+    margin-top: 15px;
+}
+
+@media (max-width: 600px) {
+    .imagen-plato {
+        height: 130px;
+    }
+
+    .informacion-plato {
+        padding: 12px;
+    }
+}
+
+.filtros-carta {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 10px 2px 18px;
+    margin-bottom: 10px;
+    scrollbar-width: thin;
+}
+
+.filtro-categoria {
+    flex: 0 0 auto;
+    padding: 10px 20px;
+    border: 1px solid #d8c8b4;
+    border-radius: 25px;
+    background: #fff;
+    color: #514538;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filtro-categoria:hover {
+    background: #eee5d8;
+}
+
+.filtro-categoria.activo {
+    background: #292521;
+    color: #fff;
+    border-color: #292521;
+}
+
+@media (max-width: 600px) {
+    .filtros-carta {
+        gap: 8px;
+    }
+
+    .filtro-categoria {
+        padding: 9px 15px;
+        font-size: 13px;
+    }
+}
+
+.encabezado {
+    background:
+        linear-gradient(90deg, rgba(35, 20, 12, .97), rgba(65, 38, 20, .83)),
+        url('/img/banner-arequipa.jpg') center/cover no-repeat;
+    color: #fff;
+    padding: 38px 6%;
+    border-bottom: 4px solid #c99a45;
+}
+
+.encabezado-contenido {
+    max-width: 1400px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.logo-restaurante {
+    text-align: left;
+}
+
+.logo-restaurante h1 {
+    font-family: Georgia, serif;
+    font-size: 42px;
+    letter-spacing: 3px;
+    margin: 0;
+}
+
+.logo-restaurante h1 span {
+    color: #e3ae50;
+}
+
+.logo-restaurante p {
+    letter-spacing: 5px;
+    font-size: 12px;
+    margin: 8px 0;
+}
+
+.logo-restaurante h2 {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 18px;
+    font-weight: normal;
+    margin: 10px 0 0;
+    color: #f0d7ae;
+}
+
+.detalle-logo {
+    color: #e3ae50;
+    font-size: 24px;
+}
+
+.linea-dorada {
+    width: 180px;
+    height: 2px;
+    background: #c99a45;
+}
+
+.mesa-actual {
+    background: rgba(255,255,255,.12);
+    border: 1px solid #c99a45;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 16px;
+}
+
+.mesa-actual strong {
+    color: #f0c16b;
+    margin-left: 5px;
+}
+
+@media(max-width:600px) {
+    .encabezado {
+        padding: 25px 18px;
+    }
+
+    .encabezado-contenido {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .logo-restaurante h1 {
+        font-size: 30px;
+    }
+
+    .logo-restaurante p {
+        letter-spacing: 3px;
+    }
+}
+
+.seccion h2 {
+    color: #4a2b18;
+    font-family: Georgia, serif;
+    font-size: 27px;
+    border-bottom: 2px solid #c99a45;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+}
+
+.filtros-carta {
+    padding: 12px 0 22px;
+    gap: 12px;
+}
+
+.filtro-categoria {
+    background: #fffaf1;
+    border: 1px solid #c9a675;
+    color: #54351e;
+    border-radius: 30px;
+    padding: 11px 22px;
+    font-weight: 600;
+    box-shadow: 0 2px 5px #00000010;
+}
+
+.filtro-categoria:hover {
+    background: #ead9bd;
+    transform: translateY(-2px);
+}
+
+.filtro-categoria.activo {
+    background: #542516;
+    color: white;
+    border-color: #542516;
+    box-shadow: 0 3px 8px #54251635;
+}
+
+/* CARRITO DE COMPRAS */
+.carrito {
+    background: #fffaf2;
+    border: 1px solid #e3d2b9;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 5px 18px #3b241510;
+}
+
+.carrito h2 {
+    color: #542516;
+    border-bottom: 2px solid #c99a45;
+    padding-bottom: 14px;
+}
+
+.item-carrito {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    background: #fff;
+    border: 1px solid #eee1d0;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 12px;
+}
+
+.item-carrito strong {
+    color: #4a2b18;
+    font-size: 16px;
+}
+
+.item-carrito p {
+    color: #91632e;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.cantidad-carrito {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.cantidad-carrito button {
+    border: none;
+    background: #542516;
+    color: white;
+    border-radius: 7px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.cantidad-carrito button:hover {
+    background: #9b642d;
+}
+
+.cantidad-carrito span {
+    font-weight: bold;
+}
+
+.cantidad-carrito .eliminar-plato {
+    background: #a83232;
+    width: auto;
+    padding: 0 10px;
+}
+
+#totalCarrito {
+    color: #542516;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+#btnConfirmarPedido {
+    width: 100%;
+    background: #542516;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#btnConfirmarPedido:hover {
+    background: #9b642d;
+}
+
+#btnConfirmarPedido:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media(max-width:600px) {
+    .carrito {
+        padding: 16px;
+    }
+
+    .item-carrito {
+        flex-wrap: wrap;
+    }
+
+    .cantidad-carrito {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+.seguimiento {
+    background: #fffaf2;
+    border: 1px solid #e3d2b9;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 5px 18px #3b241510;
+}
+
+.seguimiento h2 {
+    color: #542516;
+    border-bottom: 2px solid #c99a45;
+    padding-bottom: 14px;
+}
+
+.pedido-comensal {
+    background: #fff;
+    border: 1px solid #eadbc6;
+    border-left: 5px solid #c99a45;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 14px;
+}
+
+.pedido-comensal h3 {
+    color: #542516;
+    margin-top: 0;
+}
+
+.pedido-comensal p {
+    color: #625044;
+    line-height: 1.5;
+}
+
+.estado-pedido {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: #f2e4c9;
+    color: #70471e;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.estado-pedido:where(:not(:empty)) {
+    border: 1px solid #dfc69e;
+}
+
+.pagos {
+    background: #fffaf2;
+    border: 1px solid #e3d2b9;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 5px 18px #3b241510;
+}
+
+.pagos h2 {
+    color: #542516;
+    font-family: Georgia, serif;
+    border-bottom: 2px solid #c99a45;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+}
+
+#informacionCuenta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#informacionCuenta p {
+    background: #fff;
+    border: 1px solid #eadbc6;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 0;
+    color: #54351e;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#btnAbrirPago {
+    width: 100%;
+    margin: 20px 0 25px;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #542516;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+#btnAbrirPago:hover {
+    background: #98632e;
+    transform: translateY(-2px);
+}
+
+.pagos h3 {
+    color: #542516;
+    margin: 25px 0 15px;
+}
+
+#listaPagos {
+    display: grid;
+    gap: 12px;
+}
+
+.pago-comensal {
+    background: #fff;
+    border: 1px solid #eadbc6;
+    border-left: 5px solid #c99a45;
+    border-radius: 10px;
+    padding: 16px;
+}
+
+.pago-comensal p {
+    margin: 7px 0;
+    color: #625044;
+}
+
+@media(max-width:600px) {
+    .pagos {
+        padding: 17px;
+    }
+
+    #informacionCuenta {
+        grid-template-columns: 1fr;
+    }
+}
+
+.estado-pago {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.estado-pago.pendiente {
+    background: #fff0ce;
+    color: #936018;
+}
+
+.estado-pago.confirmado {
+    background: #dff3e4;
+    color: #24713c;
+}
+
+.estado-pago.rechazado {
+    background: #fbe1e1;
+    color: #a52b2b;
+}
+
+#modalPago.modal-pago {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(31, 20, 14, 0.75);
+    backdrop-filter: blur(5px);
+}
+
+#modalPago .contenido-modal-pago {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fffaf2;
+    border: 1px solid #d9bd91;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.3);
+    animation: aparecerPago .25s ease;
+}
+
+#modalPago .encabezado-modal-pago {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #c99a45;
+    padding-bottom: 15px;
+    margin-bottom: 22px;
+}
+
+#modalPago .encabezado-modal-pago h2 {
+    color: #542516;
+    font-family: Georgia, serif;
+    font-size: 25px;
+    margin: 0;
+}
+
+#modalPago #btnCerrarPago {
+    background: #eee2d0;
+    color: #542516;
+    border: none;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    font-size: 25px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+#modalPago #btnCerrarPago:hover {
+    background: #542516;
+    color: white;
+}
+
+#modalPago #resumenPago {
+    background: #f1e7d6;
+    border-left: 5px solid #c99a45;
+    border-radius: 12px;
+    padding: 17px;
+    margin-bottom: 22px;
+    color: #54351e;
+    line-height: 1.8;
+}
+
+#modalPago #formularioPago {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#modalPago #formularioPago label {
+    color: #54351e;
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 7px;
+}
+
+#modalPago #formularioPago input,
+#modalPago #formularioPago select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #d9c7ad;
+    border-radius: 9px;
+    color: #39291e;
+    font-size: 15px;
+    outline: none;
+    transition: .2s;
+}
+
+#modalPago #formularioPago input:focus,
+#modalPago #formularioPago select:focus {
+    border-color: #b88742;
+    box-shadow: 0 0 0 3px rgba(201,154,69,.17);
+}
+
+#modalPago #btnRealizarPago {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 16px;
+    background: #542516;
+    color: white;
+    border: 1px solid #542516;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+#modalPago #btnRealizarPago:hover {
+    background: #98632e;
+    border-color: #98632e;
+    transform: translateY(-2px);
+}
+
+#modalPago #btnRealizarPago:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Animación */
+@keyframes aparecerPago {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media(max-width: 600px) {
+    #modalPago.modal-pago {
+        padding: 10px;
+    }
+
+    #modalPago .contenido-modal-pago {
+        padding: 20px;
+        max-height: 94vh;
+    }
+
+    #modalPago .encabezado-modal-pago h2 {
+        font-size: 21px;
+    }
+}
+
+.bienvenida-arequipena {
+    background: linear-gradient(135deg, #873726, #dd785e);
+    color: #fff3e2;
+    text-align: center;
+    padding: 55px 25px;
+    margin: 30px auto;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #b98a55;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+}
+
+.subtitulo-bienvenida {
+    color: #e8c48d;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 15px;
+}
+
+.bienvenida-arequipena h2 {
+    color: #fff3e2;
+    font-family: Georgia, serif;
+    font-size: 36px;
+    margin: 0;
+}
+
+.decoracion-bienvenida {
+    color: #e8c48d;
+    font-size: 28px;
+    margin: 15px 0;
+}
+
+.mensaje-bienvenida {
+    color: #f3dfc9;
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 550px;
+    margin: 0 auto 25px;
+}
+
+.mesa-bienvenida {
+    display: inline-block;
+    background: #e8c48d;
+    color: #51291f;
+    padding: 12px 25px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.mesa-bienvenida span {
+    font-size: 16px;
+    margin-left: 5px;
+}
+
+@media (max-width: 600px) {
+    .bienvenida-arequipena {
+        padding: 40px 18px;
+    }
+
+    .bienvenida-arequipena h2 {
+        font-size: 28px;
+    }
+
+    .mensaje-bienvenida {
+        font-size: 14px;
+    }
+}

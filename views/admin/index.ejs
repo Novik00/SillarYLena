@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -14,8 +15,9 @@
 
         <nav>
             <a href="/admin" class="activo">Inicio</a>
-            <a href="#platos">Carta permanente</a>
-            <a href="#menu">Menú del día</a>
+            <a href="/admin/platos">Carta permanente</a>
+            <a href="/admin/menu-del-dia">Menú del día</a>
+            <a href="/admin/inventario">Inventario</a>
             <a href="#mesas">Mesas</a>
             <a href="#personal">Personal</a>
             <a href="#cuentas">Cuentas</a>
@@ -38,6 +40,7 @@
         </section>
 
         <section class="estadisticas">
+
             <div class="tarjeta">
                 <span>🍽️</span>
                 <h3>Carta permanente</h3>
@@ -53,6 +56,13 @@
             </div>
 
             <div class="tarjeta">
+                <span>📦</span>
+                <h3>Inventario</h3>
+                <p>Controla ingredientes, existencias y movimientos de stock.</p>
+                <a href="/admin/inventario">Administrar</a>
+            </div>
+
+            <div class="tarjeta">
                 <span>🪑</span>
                 <h3>Mesas</h3>
                 <p>Consulta las 18 mesas del restaurante.</p>
@@ -65,31 +75,7 @@
                 <p>Administra los trabajadores.</p>
                 <a href="/admin/personal">Administrar</a>
             </div>
-        </section>
 
-        <section class="seccion" id="platos">
-            <h2>Carta permanente</h2>
-            <p>Administración de los platos de la carta.</p>
-        </section>
-
-        <section class="seccion" id="menu">
-            <h2>Menú del día</h2>
-            <p>Administración de los cuatro platos diarios.</p>
-        </section>
-
-        <section class="seccion" id="mesas">
-            <h2>Mesas del restaurante</h2>
-            <p>Consulta y administración de las mesas.</p>
-        </section>
-
-        <section class="seccion" id="personal">
-            <h2>Personal</h2>
-            <p>Administración de meseros, cajeros y cocineros.</p>
-        </section>
-
-        <section class="seccion" id="cuentas">
-            <h2>Cuentas</h2>
-            <p>Consulta de las cuentas del restaurante.</p>
         </section>
 
     </main>
